@@ -4,11 +4,11 @@
 [![CI](https://github.com/fentonmartin/open-qr-generator/actions/workflows/test.yml/badge.svg)](https://github.com/fentonmartin/open-qr-generator/actions/workflows/test.yml)
 ![Node](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)
 ![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-[![Live](https://img.shields.io/badge/live-tools.fen.my.id-111111)](https://tools.fen.my.id/qr-generator)
+[![Live](https://img.shields.io/badge/live-lab.fen.my.id-111111)](https://lab.fen.my.id/qr-generator)
 
 Create QR codes for text and URLs, right in your browser. Download the result as PNG or SVG.
 
-**Live:** https://tools.fen.my.id/qr-generator
+**Live:** https://lab.fen.my.id/qr-generator
 
 Part of **open-\*** — a collection of free, open source tools by Fenton Martin. Use, modify, and share them under the [MIT License](LICENSE).
 

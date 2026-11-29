@@ -16,7 +16,7 @@
     "type": "git",
     "url": "git+https://github.com/fentonmartin/open-qr-generator.git"
   },
-  "homepage": "https://tools.fen.my.id/qr-generator",
+  "homepage": "https://lab.fen.my.id/qr-generator",
   "author": "Fenton Martin",
   "keywords": [
     "qr",
