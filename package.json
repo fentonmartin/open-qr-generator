@@ -1,0 +1,28 @@
+{
+  "name": "hub-qr-generator",
+  "version": "1.0.0",
+  "description": "QR Generator: create QR codes for text and URLs, entirely in the browser.",
+  "type": "module",
+  "license": "MIT",
+  "private": false,
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "test": "node --test test/",
+    "serve": "python -m http.server 8080"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/fentonmartin/hub-qr-generator.git"
+  },
+  "homepage": "https://tools.fen.my.id/qr-generator",
+  "author": "Fenton Martin",
+  "keywords": [
+    "qr",
+    "qr-code",
+    "generator",
+    "browser",
+    "static"
+  ]
+}
