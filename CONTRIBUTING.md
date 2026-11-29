@@ -13,8 +13,8 @@ Thank you for helping improve this project. Contributions of all sizes are welco
 ## Getting started
 
 ```
-git clone https://github.com/fentonmartin/hub-qr-generator.git
-cd hub-qr-generator
+git clone https://github.com/fentonmartin/open-qr-generator.git
+cd open-qr-generator
 npm test
 npm run serve   # then open http://localhost:8080
 ```
