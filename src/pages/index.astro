@@ -1,0 +1,307 @@
+---
+import Base from '../layouts/Base.astro';
+import '../styles/app.css';
+import { TYPES, type Field, type Bi } from '../data/types';
+import { SITE, BRAND } from '../data/site.mjs';
+
+const ph = (f: Field) => (typeof f.ph === 'string' ? { placeholder: f.ph } : f.ph ? { placeholder: f.ph.id, 'data-ph-id': f.ph.id, 'data-ph-en': f.ph.en } : {});
+const bi = (b: Bi) => ({ 'data-id': b.id, 'data-en': b.en });
+
+const features = [
+  { icon: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z', id: 'Privat sepenuhnya', en: 'Private by design', did: 'Kode dibuat di perangkat Anda. Isi kode tidak pernah dikirim ke server mana pun. Tanpa akun, tanpa pelacak.', den: 'Codes are generated on your device. What you type is never sent to any server. No account, no trackers.' },
+  { icon: 'M5 12.55a11 11 0 0 1 14.08 0M1.42 9a16 16 0 0 1 21.16 0M8.53 16.11a6 6 0 0 1 6.95 0M12 20h.01M2 2l20 20', id: 'Bisa offline', en: 'Works offline', did: 'Pasang sebagai aplikasi (PWA) lalu pakai tanpa internet: di kantor, pameran, atau di jalan.', den: 'Install it as an app (PWA) and use it with no internet: at the office, at an event, on the road.' },
+  { icon: 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v3M14 20h3M20 20v1', id: '12 jenis konten', en: '12 content types', did: 'Tautan, teks, email, acara, Instagram, LinkedIn, lokasi, telepon, SMS, vCard, WhatsApp, dan Wi-Fi: format sudah benar.', den: 'Link, text, email, event, Instagram, LinkedIn, location, phone, SMS, vCard, WhatsApp and Wi-Fi: formatted correctly for you.' },
+  { icon: 'M12 3a9 9 0 1 0 0 18c1.1 0 1.5-.8 1.5-1.5 0-.6-.4-1-.4-1.6 0-.9.7-1.4 1.6-1.4H17a4 4 0 0 0 4-4c0-5-4-9.5-9-9.5zM7.5 11.5h.01M10 7.5h.01M15 7.5h.01', id: 'Gaya & logo', en: 'Style & logo', did: 'Warna, bentuk titik, bentuk mata, dan logo di tengah. Peringatan otomatis jika kode sulit dipindai.', den: 'Colours, dot shape, eye shape and a centre logo. Automatic warnings if the code may not scan.' },
+  { icon: 'M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2', id: 'Siap cetak', en: 'Print-ready', did: 'Unduh PNG hingga 2048 px atau SVG vektor tanpa batas ukuran. Ada juga salin, bagikan, dan cetak.', den: 'Download PNG up to 2048 px or infinitely scalable SVG. Copy, share and print too.' },
+  { icon: 'M20 6L9 17l-5-5', id: 'Teruji', en: 'Verified', did: 'Mesin QR murni TypeScript tanpa dependensi, diuji terhadap pemindai independen di setiap level koreksi kesalahan.', den: 'A dependency-free pure TypeScript QR engine, tested against an independent decoder at every error-correction level.' },
+];
+
+const faq = [
+  { q: { id: 'Apa itu QR Generator?', en: 'What is QR Generator?' }, a: { id: 'QR Generator adalah alat sederhana yang dirancang untuk pengguna browser (web). Dari satu formulir, Anda membuat kode QR untuk 12 jenis konten: tautan, teks, email, acara, Instagram, LinkedIn, lokasi, telepon, SMS, vCard, WhatsApp, dan Wi-Fi. Hasilnya bisa diunduh sebagai PNG atau SVG. Tanpa akun, tanpa server, dan bisa dipasang seperti aplikasi.', en: 'QR Generator is a simple tool designed for browser (web) users. From one form you create QR codes for 12 content types: link, text, email, event, Instagram, LinkedIn, location, phone, SMS, vCard, WhatsApp and Wi-Fi. The result can be downloaded as PNG or SVG. No account, no server, and it can be installed like an app.' } },
+  { q: { id: 'Kenapa alat ini dibuat?', en: 'Why was this tool made?' }, a: { id: 'Agar kode QR bisa dibuat dengan cepat dan tetap bersih: tanpa akun, iklan, pelacakan, atau tautan perantara yang bisa mati. Semuanya dibuat di perangkat Anda, jadi isi kode tidak pernah dikirim ke server. Alat ini dibuat untuk kebutuhan pribadi dan dibagikan terbuka di <a href="https://lab.fen.my.id" target="_blank" rel="noopener">lab.fen.my.id</a>.', en: 'So a QR code is quick to make and stays clean: no account, no ads, no tracking, and no redirect link that can die. Everything is created on your device, so the content is never sent to a server. It was built for personal use and shared openly at <a href="https://lab.fen.my.id" target="_blank" rel="noopener">lab.fen.my.id</a>.' } },
+  { q: { id: 'Bagaimana cara kerjanya?', en: 'How does it work?' }, a: { id: 'Seluruh proses berjalan di browser. Isi formulir disusun menjadi payload, lalu mesin QR menerjemahkannya menjadi matriks modul yang digambar sebagai satu jalur SVG. Pratinjau dan berkas yang Anda unduh berasal dari geometri yang sama, jadi hasilnya persis seperti yang terlihat. Tidak ada koneksi ke server, dan setelah dibuka sekali aplikasi bisa dipakai tanpa internet.', en: 'Everything runs in the browser. What you type is turned into a payload, then the QR engine renders it into a module matrix drawn as a single SVG path. The preview and the file you download come from the same geometry, so the result matches what you see. There is no server connection, and after one visit the app works with no internet.' } },
+  { q: { id: 'Apakah data saya dikirim ke server?', en: 'Is my data sent to a server?' }, a: { id: 'Tidak. Semua perhitungan terjadi di browser Anda. Situs ini tidak punya backend, tidak memakai cookie, dan tidak ada analitik. Setelah halaman termuat, Anda bahkan bisa memutus internet.', en: 'No. Everything is computed in your browser. This site has no backend, uses no cookies and has no analytics. Once the page has loaded you can even go offline.' } },
+  { q: { id: 'Apakah kode QR kedaluwarsa atau berbatas jumlah?', en: 'Do the codes expire or have a limit?' }, a: { id: 'Tidak. Ini kode QR statis: isinya tertanam langsung di gambar, jadi tidak ada langganan, pelacakan, atau tautan perantara yang bisa mati.', en: 'No. These are static QR codes: the content is embedded in the image itself, so there is no subscription, tracking or redirect service that can die.' } },
+  { q: { id: 'Tingkat koreksi kesalahan mana yang sebaiknya dipilih?', en: 'Which error correction level should I choose?' }, a: { id: 'M (15%) cocok untuk kebanyakan kasus. Pilih Q atau H untuk media cetak yang bisa tergores atau jika memakai logo; logo otomatis memakai H.', en: 'M (15%) suits most cases. Choose Q or H for printed material that can get scratched or when using a logo; a logo automatically uses H.' } },
+  { q: { id: 'Berapa ukuran cetak minimum?', en: 'What is the minimum print size?' }, a: { id: 'Sekitar 2 × 2 cm untuk tautan pendek, dan lebih besar untuk isi yang panjang. Aturan praktis: jarak pindai ÷ 10. Sisakan tepi kosong (quiet zone) minimal 4 modul.', en: 'Around 2 × 2 cm for a short link, larger for long content. Rule of thumb: scan distance ÷ 10. Keep a blank border (quiet zone) of at least 4 modules.' } },
+  { q: { id: 'Bagaimana memasangnya sebagai aplikasi?', en: 'How do I install it as an app?' }, a: { id: 'Klik ikon pasang di bilah alamat browser (Chrome/Edge/Android), atau di iPhone: Bagikan → Tambah ke Layar Utama.', en: 'Click the install icon in the browser address bar (Chrome/Edge/Android), or on iPhone: Share → Add to Home Screen.' } },
+  { q: { id: 'Apakah QR Generator open source?', en: 'Is QR Generator open source?' }, a: { id: 'Ya. Kode QR Generator bersifat terbuka (lisensi MIT): siapa pun boleh membaca, memakai, mengubah, dan menyebarkannya, selama lisensi dan atribusinya tetap disertakan. Mesin QR di dalamnya berasal dari pustaka Project Nayuki (MIT). Prinsipnya, pekerjaan yang bisa diperiksa lebih mudah dipercaya, dan alat yang berguna menjadi lebih bermanfaat bila boleh dikembangkan bersama. Karena itu kode inti setiap alat di <a href="https://lab.fen.my.id" target="_blank" rel="noopener">lab.fen.my.id</a> diterbitkan terbuka, agar bisa diperiksa siapa saja dan tidak berhenti pada satu orang. Budaya ini yang ingin dijaga: berbagi, bukan mengunci.', en: 'Yes. QR Generator code is open (MIT licence): anyone may read, use, change and share it, as long as the licence and attribution stay with it. The QR engine inside comes from the Project Nayuki library (MIT). The principle is that work which can be inspected is easier to trust, and a useful tool goes further when others may build on it. That is why the core code of every tool on <a href="https://lab.fen.my.id" target="_blank" rel="noopener">lab.fen.my.id</a> is published openly, so anyone can inspect it and it does not stop with one person. That is the culture we want to keep: sharing, not locking up.' } },
+  { q: { id: 'Ingin ikut kontribusi?', en: 'Want to contribute?' }, a: { id: 'Silakan. Kode inti QR Generator terbuka di <a href="https://github.com/fentonmartin/open-qr-generator" target="_blank" rel="noopener">open-qr-generator</a>, tempat Anda bisa membuka issue atau mengirim pull request. Untuk ide, laporan lain, atau kerja sama, hubungi <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a>.', en: 'Please do. QR Generator core code is open at <a href="https://github.com/fentonmartin/open-qr-generator" target="_blank" rel="noopener">open-qr-generator</a>, where you can open an issue or send a pull request. For ideas, other reports or collaboration, contact <a href="https://fen.my.id" target="_blank" rel="noopener">Fenton Martin</a>.' } },
+];
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'WebApplication',
+    name: 'QR Generator',
+    url: SITE + '/',
+    applicationCategory: 'UtilitiesApplication',
+    operatingSystem: 'Any',
+    browserRequirements: 'Requires JavaScript',
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description: 'Free, private QR code generator that works offline. Links, text, vCard, WhatsApp and more.',
+    inLanguage: 'id-ID',
+    isAccessibleForFree: true,
+    author: { '@type': 'Organization', name: BRAND.company, url: BRAND.home },
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    inLanguage: 'id-ID',
+    mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q.id, acceptedAnswer: { '@type': 'Answer', text: f.a.id } })),
+  },
+];
+---
+<Base
+  title="QR Generator"
+  description="Buat kode QR gratis untuk tautan, teks, vCard, WhatsApp, dan lainnya. Privat (diproses di browser), tanpa akun, bisa offline sebagai PWA. Unduh PNG atau SVG."
+  path="/"
+>
+  {jsonLd.map((o) => <script type="application/ld+json" slot="head" set:html={JSON.stringify(o)} />)}
+
+  <main>
+    <section class="tool-hero"><div class="wrap"><h1>QR Generator</h1></div></section>
+    <section id="generator" class="tool">
+      <div class="wrap">
+        <noscript>
+          <p class="nojs" data-id="Generator ini membutuhkan JavaScript untuk membuat kode QR di perangkat Anda." data-en="This generator needs JavaScript to create QR codes on your device.">Generator ini membutuhkan JavaScript untuk membuat kode QR di perangkat Anda.</p>
+        </noscript>
+
+        <section id="gate" class="gate" hidden>
+          <h2 data-id="Sebelum mulai" data-en="Before you start">Sebelum mulai</h2>
+          <div class="disclaimer" tabindex="0">
+            <p><strong>Disclaimer.</strong> <span data-id="Aplikasi ini disediakan apa adanya (as is), tanpa jaminan apa pun." data-en="This app is provided as is, without any warranty.">Aplikasi ini disediakan apa adanya (as is), tanpa jaminan apa pun.</span></p>
+            <ul>
+              <li data-id="Kami tidak menanggung akibat dari penggunaan aplikasi, termasuk kode yang salah, kode yang tidak terbaca pemindai, atau kerugian yang timbul karenanya." data-en="We are not responsible for the consequences of using the app, including wrong codes, codes a scanner cannot read, or losses that follow.">Kami tidak menanggung akibat dari penggunaan aplikasi, termasuk kode yang salah, kode yang tidak terbaca pemindai, atau kerugian yang timbul karenanya.</li>
+              <li data-id="Anda bertanggung jawab atas isi yang dikodekan, termasuk tautan, pesan, sandi Wi-Fi, dan data pribadi." data-en="You are responsible for the content you encode, including links, messages, Wi-Fi passwords and personal data.">Anda bertanggung jawab atas isi yang dikodekan, termasuk tautan, pesan, sandi Wi-Fi, dan data pribadi.</li>
+              <li data-id="Kami menjamin bahwa aplikasi ini tidak mengirim data apa pun ke server kami. Kode dibuat di browser Anda, halaman ini tidak memuat skrip pihak ketiga, dan batas jaringannya menolak koneksi keluar. Anda dapat memeriksanya di kode sumber." data-en="We guarantee that this app sends no data to our server. Codes are made in your browser, the page loads no third-party scripts, and its network rules refuse outgoing connections. You can verify this in the source code.">Kami menjamin bahwa aplikasi ini tidak mengirim data apa pun ke server kami. Kode dibuat di browser Anda, halaman ini tidak memuat skrip pihak ketiga, dan batas jaringannya menolak koneksi keluar. Anda dapat memeriksanya di kode sumber.</li>
+              <li data-id="Penyedia hosting dapat mencatat permintaan halaman (alamat IP dan waktu akses) seperti pada situs statis lainnya. Itu bukan data yang diisi di aplikasi ini." data-en="The hosting provider may log page requests (IP address and access time) like any static site. That is not data entered in this app.">Penyedia hosting dapat mencatat permintaan halaman (alamat IP dan waktu akses) seperti pada situs statis lainnya. Itu bukan data yang diisi di aplikasi ini.</li>
+              <li data-id="Kode tersimpan hanya ada di browser ini, dalam bentuk teks. Sandi Wi-Fi yang Anda simpan tersimpan apa adanya, jadi simpan dan bagikan dengan hati-hati." data-en="Saved codes live only in this browser, as plain text. Any Wi-Fi password you save is stored as it is, so keep and share it carefully.">Kode tersimpan hanya ada di browser ini, dalam bentuk teks. Sandi Wi-Fi yang Anda simpan tersimpan apa adanya, jadi simpan dan bagikan dengan hati-hati.</li>
+              <li data-id="Data hanya ada di browser ini. Menghapus data browser atau cache akan menghapus data Anda, termasuk kode tersimpan." data-en="Data exists only in this browser. Clearing browser data or cache deletes it, including your saved codes.">Data hanya ada di browser ini. Menghapus data browser atau cache akan menghapus data Anda, termasuk kode tersimpan.</li>
+            </ul>
+          </div>
+          <label class="check"><input type="checkbox" id="ack"> <span data-id="Saya sudah membaca dan menyetujui disclaimer ini." data-en="I have read and agree to this disclaimer.">Saya sudah membaca dan menyetujui disclaimer ini.</span></label>
+          <button id="ack-btn" class="btn btn-primary" type="button" disabled data-id="Lanjut" data-en="Continue">Lanjut</button>
+        </section>
+
+        <div id="app" hidden>
+        <div class="studio">
+          <!-- ============ INPUT ============ -->
+          <div class="panel controls-panel">
+            <div class="types" role="tablist" aria-label="Jenis konten" data-aria-id="Jenis konten" data-aria-en="Content type">
+              {TYPES.map((t, i) => (
+                <button type="button" role="tab" class="type-tab" id={`tab-${t.key}`} data-type={t.key} aria-controls={`panel-${t.key}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={t.icon} /></svg>
+                  <span {...bi(t.label)}>{t.label.id}</span>
+                </button>
+              ))}
+            </div>
+
+            <form id="qr-form" novalidate autocomplete="off" onsubmit="return false">
+              {TYPES.map((t, i) => (
+                <div class="type-panel" id={`panel-${t.key}`} role="tabpanel" aria-labelledby={`tab-${t.key}`} data-panel={t.key} hidden={i !== 0}>
+                  <p class="type-desc" {...bi(t.desc)}>{t.desc.id}</p>
+                  <div class="fields">
+                    {t.fields.map((f) => f.kind === 'checkbox' ? (
+                      <label class="chk">
+                        <input type="checkbox" name={f.name} data-field={f.name} />
+                        <span {...bi(f.label)}>{f.label.id}</span>
+                      </label>
+                    ) : (
+                      <label class:list={['fld', f.half && 'half']}>
+                        <span class="lbl" {...bi(f.label)}>{f.label.id}</span>
+                        {f.kind === 'textarea' ? (
+                          <textarea name={f.name} data-field={f.name} rows="3" {...ph(f)}></textarea>
+                        ) : f.kind === 'select' ? (
+                          <select name={f.name} data-field={f.name}>
+                            {f.options!.map((o) => <option value={o.value} selected={o.value === f.value} {...bi(o.label)}>{o.label.id}</option>)}
+                          </select>
+                        ) : (
+                          <input type={f.kind === 'url' ? 'text' : f.kind} name={f.name} data-field={f.name} value={f.value ?? ''} inputmode={f.inputmode} autocomplete={f.autocomplete ?? 'off'} autocapitalize="off" spellcheck="false" {...ph(f)} />
+                        )}
+                        {f.hint && <small class="hint" {...bi(f.hint)}>{f.hint.id}</small>}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              ))}
+
+              <div class="style-box">
+                <details class="fold"><summary class="style-h" data-id="Gaya &amp; Ekspor" data-en="Style &amp; Export">Gaya &amp; Ekspor</summary><div class="fold-body">
+
+                <div class="row2">
+                  <label class="fld color">
+                    <span class="lbl" data-id="Warna kode" data-en="Code colour">Warna kode</span>
+                    <input type="color" id="o-fg" value="#000000" />
+                  </label>
+                  <label class="fld color">
+                    <span class="lbl" data-id="Warna latar" data-en="Background">Warna latar</span>
+                    <input type="color" id="o-bg" value="#ffffff" />
+                  </label>
+                </div>
+                <label class="chk"><input type="checkbox" id="o-transparent" /><span data-id="Latar transparan (PNG/SVG)" data-en="Transparent background (PNG/SVG)">Latar transparan (PNG/SVG)</span></label>
+
+                <fieldset class="seg-group">
+                  <legend data-id="Bentuk titik" data-en="Dot shape">Bentuk titik</legend>
+                  <div class="seg">
+                    <label><input type="radio" name="moduleStyle" value="square" checked /><span data-id="Kotak" data-en="Square">Kotak</span></label>
+                    <label><input type="radio" name="moduleStyle" value="rounded" /><span data-id="Membulat" data-en="Rounded">Membulat</span></label>
+                    <label><input type="radio" name="moduleStyle" value="dots" /><span data-id="Titik" data-en="Dots">Titik</span></label>
+                    <label><input type="radio" name="moduleStyle" value="hbar" /><span data-id="Horizontal" data-en="Horizontal">Horizontal</span></label>
+                    <label><input type="radio" name="moduleStyle" value="vbar" /><span data-id="Vertikal" data-en="Vertical">Vertikal</span></label>
+                    <label><input type="radio" name="moduleStyle" value="diamond" /><span data-id="Berlian" data-en="Diamond">Berlian</span></label>
+                  </div>
+                </fieldset>
+                <fieldset class="seg-group">
+                  <legend data-id="Bentuk mata (sudut)" data-en="Eye shape (corners)">Bentuk mata (sudut)</legend>
+                  <div class="seg">
+                    <label><input type="radio" name="eyeStyle" value="square" checked /><span data-id="Kotak" data-en="Square">Kotak</span></label>
+                    <label><input type="radio" name="eyeStyle" value="rounded" /><span data-id="Membulat" data-en="Rounded">Membulat</span></label>
+                    <label><input type="radio" name="eyeStyle" value="circle" /><span data-id="Bulat" data-en="Circle">Bulat</span></label>
+                  </div>
+                </fieldset>
+
+                <div class="row2">
+                  <label class="fld">
+                    <span class="lbl" data-id="Koreksi kesalahan" data-en="Error correction">Koreksi kesalahan</span>
+                    <select id="o-ecc">
+                      <option value="L">L (7%)</option>
+                      <option value="M" selected>M (15%)</option>
+                      <option value="Q">Q (25%)</option>
+                      <option value="H">H (30%)</option>
+                    </select>
+                  </label>
+                  <label class="fld">
+                    <span class="lbl" data-id="Ukuran unduhan" data-en="Download size">Ukuran unduhan</span>
+                    <select id="o-size">
+                      <option value="256">256 px</option>
+                      <option value="512">512 px</option>
+                      <option value="1024" selected>1024 px</option>
+                      <option value="2048">2048 px</option>
+                    </select>
+                  </label>
+                </div>
+
+                <label class="fld range">
+                  <span class="lbl"><span data-id="Tepi kosong (quiet zone)" data-en="Quiet zone">Tepi kosong (quiet zone)</span> <output id="o-margin-v">4</output></span>
+                  <input type="range" id="o-margin" min="0" max="8" step="1" value="4" />
+                </label>
+
+                <div class="logo-box">
+                  <span class="lbl" data-id="Logo di tengah (opsional)" data-en="Centre logo (optional)">Logo di tengah (opsional)</span>
+                  <div class="logo-row">
+                    <label class="btn btn-ghost btn-sm" for="o-logo">
+                      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M17 8l-5-5-5 5M12 3v12"/></svg>
+                      <span data-id="Pilih Gambar" data-en="Choose Image">Pilih Gambar</span>
+                    </label>
+                    <input type="file" id="o-logo" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+                    <button type="button" id="logo-clear" class="btn btn-ghost btn-sm" hidden data-id="Hapus" data-en="Remove">Hapus</button>
+                  </div>
+                  <label class="fld range" id="logo-size-row" hidden>
+                    <span class="lbl"><span data-id="Ukuran logo" data-en="Logo size">Ukuran logo</span> <output id="o-logo-size-v">18%</output></span>
+                    <input type="range" id="o-logo-size" min="10" max="22" step="1" value="18" />
+                  </label>
+                  <div id="logo-opts" hidden>
+                    <fieldset class="seg-group">
+                      <legend data-id="Bentuk logo" data-en="Logo shape">Bentuk logo</legend>
+                      <div class="seg">
+                        <label><input type="radio" name="logoShape" value="square" /><span data-id="Kotak" data-en="Square">Kotak</span></label>
+                        <label><input type="radio" name="logoShape" value="rounded" checked /><span data-id="Membulat" data-en="Rounded">Membulat</span></label>
+                        <label><input type="radio" name="logoShape" value="circle" /><span data-id="Bulat" data-en="Circle">Bulat</span></label>
+                      </div>
+                    </fieldset>
+                    <label class="fld range">
+                      <span class="lbl"><span data-id="Ruang kosong di sekitar logo" data-en="Clear space around logo">Ruang kosong di sekitar logo</span> <output id="o-logo-pad-v">8%</output></span>
+                      <input type="range" id="o-logo-pad" min="0" max="25" step="1" value="8" />
+                    </label>
+                    <label class="chk"><input type="checkbox" id="o-logo-ring" /><span data-id="Garis tepi di sekeliling logo" data-en="Outline ring around logo">Garis tepi di sekeliling logo</span></label>
+                  </div>
+                  <small class="hint" id="logo-note" hidden data-id="Logo menutupi sebagian kode, jadi koreksi kesalahan dikunci ke H (30%)." data-en="A logo covers part of the code, so error correction is locked to H (30%).">Logo menutupi sebagian kode, jadi koreksi kesalahan dikunci ke H (30%).</small>
+                </div>
+
+                <button type="button" id="reset-style" class="link-btn" data-id="Kembalikan Gaya Bawaan" data-en="Reset Style to Defaults">Kembalikan Gaya Bawaan</button>
+</div></details>
+              </div>
+            </form>
+          </div>
+
+          <!-- ============ PREVIEW ============ -->
+          <aside class="panel preview-panel" aria-live="polite">
+            <div class="stage" id="qr-stage">
+              <div class="empty" id="qr-empty">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM20 14v3M14 20h3M20 20v1"/></svg>
+                <p data-id="Isi formulir di kiri, kode QR muncul di sini secara langsung." data-en="Fill in the form, your QR code appears here instantly.">Isi formulir di kiri, kode QR muncul di sini secara langsung.</p>
+              </div>
+              <div class="qr-svg" id="qr-svg" hidden></div>
+            </div>
+            <p class="msg" id="qr-msg" role="alert" hidden></p>
+            <ul class="meta" id="qr-meta" hidden></ul>
+            <ul class="warns" id="qr-warns" hidden></ul>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" id="dl-png" disabled>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg>
+                <span data-id="Unduh PNG" data-en="Download PNG">Unduh PNG</span>
+              </button>
+              <button type="button" class="btn btn-ghost" id="dl-svg" disabled>SVG</button>
+              <button type="button" class="btn btn-ghost" id="dl-copy" disabled data-id="Salin" data-en="Copy">Salin</button>
+              <button type="button" class="btn btn-ghost" id="dl-share" hidden disabled data-id="Bagikan" data-en="Share">Bagikan</button>
+              <button type="button" class="btn btn-ghost" id="dl-print" disabled data-id="Cetak" data-en="Print">Cetak</button>
+            </div>
+            <details class="payload-box" id="payload-box" hidden>
+              <summary data-id="Lihat Isi Kode" data-en="Show Encoded Content">Lihat Isi Kode</summary>
+              <pre id="payload-text"></pre>
+            </details>
+          </aside>
+        </div>
+
+        <section id="recent" class="recent">
+          <div class="saved">
+            <p class="lbl" data-id="Kode tersimpan" data-en="Saved codes">Kode tersimpan</p>
+            <p class="hint" id="hist-empty" data-id="Belum ada kode. Isi formulir, kodenya tersimpan otomatis di sini." data-en="No codes yet. Fill in the form and it is saved here automatically.">Belum ada kode. Isi formulir, kodenya tersimpan otomatis di sini.</p>
+            <ul class="hist" id="hist-list"></ul>
+            <div class="acts-row">
+              <p class="consent"><span data-id="Dengan memakai alat ini, Anda menyetujui disclaimer: kode dibuat di perangkat Anda dan tidak dikirim ke mana pun." data-en="By using this tool you agree to the disclaimer: codes are made on your device and never sent anywhere.">Dengan memakai alat ini, Anda menyetujui disclaimer: kode dibuat di perangkat Anda dan tidak dikirim ke mana pun.</span> <a href="#" id="disclaimer-link" data-id="Lihat Disclaimer" data-en="View Disclaimer">Lihat Disclaimer</a></p>
+              <button type="button" id="hist-clear" class="btn" hidden data-id="Hapus Data" data-en="Delete Data">Hapus Data</button>
+            </div>
+          </div>
+        </section>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="sec">
+      <div class="wrap">
+        <span class="eyebrow" data-id="Fitur" data-en="Features">Fitur</span>
+        <h2 class="sec-h" data-id="Dibuat serius, terasa sederhana." data-en="Built seriously, feels simple.">Dibuat serius, terasa sederhana.</h2>
+        <div class="cards">
+          {features.map((f) => (
+            <article class="card">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d={f.icon} /></svg>
+              <h3 data-id={f.id} data-en={f.en}>{f.id}</h3>
+              <p data-id={f.did} data-en={f.den}>{f.did}</p>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section id="faq" class="sec">
+      <div class="wrap narrow">
+        <span class="eyebrow">FAQ</span>
+        <h2 class="sec-h" data-id="Pertanyaan umum" data-en="Common questions">Pertanyaan umum</h2>
+        <div class="faq">
+          {faq.map((f) => (
+            <details>
+              <summary data-id={f.q.id} data-en={f.q.en}>{f.q.id}</summary>
+              <p data-id={f.a.id} data-en={f.a.en} set:html={f.a.id}></p>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    import '../scripts/app';
+  </script>
+</Base>

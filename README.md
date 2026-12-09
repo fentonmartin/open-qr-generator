@@ -1,71 +1,82 @@
 # QR Generator
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-111111.svg)](LICENSE)
+[![Release](https://img.shields.io/github/v/release/fentonmartin/open-qr-generator?style=flat-square&color=111111)](https://github.com/fentonmartin/open-qr-generator/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-111111?style=flat-square)](LICENSE)
 [![CI](https://github.com/fentonmartin/open-qr-generator/actions/workflows/test.yml/badge.svg)](https://github.com/fentonmartin/open-qr-generator/actions/workflows/test.yml)
-![Node](https://img.shields.io/badge/node-%3E%3D18-339933?logo=node.js&logoColor=white)
-![Dependencies](https://img.shields.io/badge/dependencies-0-brightgreen)
-[![Live](https://img.shields.io/badge/live-lab.fen.my.id-111111)](https://lab.fen.my.id/qr-generator)
+![Node](https://img.shields.io/badge/node-%3E%3D22.23.4-339933?style=flat-square&logo=node.js&logoColor=white)
+![Astro](https://img.shields.io/badge/Astro-7-BC52EE?style=flat-square&logo=astro&logoColor=white)
+[![Live](https://img.shields.io/badge/live-lab.fen.my.id%2Fqr--generator-111111?style=flat-square)](https://lab.fen.my.id/qr-generator)
 
-Create QR codes for text and URLs, right in your browser. Download the result as PNG or SVG.
+A simple tool designed for **browser (web) users**: create QR codes for 12 kinds of content, entirely on the device. No account, no tracking, no server.
 
 **Live:** https://lab.fen.my.id/qr-generator
 
-Part of **open-\*** — a collection of free, open source tools by Fenton Martin. Use, modify, and share them under the [MIT License](LICENSE).
+![QR Generator](docs/screenshot.png)
 
-> Nothing you type leaves your browser. The page makes no network requests when you generate a code.
+Part of **open-\***, a collection of free, open source tools by Fenton Martin. Use, modify and share them under the [MIT License](LICENSE).
+
+> Codes are generated in your browser. The page loads nothing from other origins (CSP `connect-src 'self'`), and works offline after one visit.
 
 ## Features
 
-- Any text or URL, up to the capacity of a version 40 QR code.
-- Four error correction levels: Low, Medium, Quartile, High.
-- Live preview as you type.
-- Download as **PNG** (256, 512, or 1024 px) or **SVG** (vector).
-- No account, no tracking, no server.
+- **12 content types**, in this order: link, text, email, event (vEvent), Instagram, LinkedIn, location, phone, SMS, vCard, WhatsApp, Wi-Fi — each with the correct syntax and escaping.
+- **Style and logo.** Code and background colours, dot and eye shapes, quiet zone, and a centre logo (which locks error correction to H).
+- **Scan safety net.** Warnings for low contrast, inverted colours, a small quiet zone and very dense codes; `javascript:` and `data:` URLs are refused.
+- **Export.** PNG (256–2048 px), vector SVG, copy, native share and print; the preview and the downloaded file come from the same geometry.
+- **Saved codes.** Every valid code is saved automatically (with its style) into a list you can reuse or delete, kept in this browser only.
+- **Disclaimer on first use**, reopenable from the saved-codes section.
+- **Bilingual** Indonesian/English, installable PWA, fully offline.
 
 ## Quick start
-
-No installation is needed to use the tool. To run it on your machine:
 
 ```bash
 git clone https://github.com/fentonmartin/open-qr-generator.git
 cd open-qr-generator
-npm run serve
+npm install
+npm run dev        # http://localhost:4321/qr-generator/
 ```
 
-Open http://localhost:8080.
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with live reload (no service worker) |
+| `npm test` | Unit tests: payloads, renderer geometry, decoder round-trip (jsQR) |
+| `npm run build` | Astro build + postbuild (sitemap, service worker, `build.json`) → `dist/` |
+| `npm run qa` | Static checks on `dist/`: links, ids, alt text, manifest, precache, branding |
+| `npm run check` | `test` + `build` + `qa` |
 
-## Development
-
-The project is plain HTML, CSS, and ES modules. There is no build step and no runtime dependency.
-
-```bash
-npm test     # run the unit tests (Node 18+)
-```
+Requires **Node 22.23.4+** (Astro 7).
 
 ## How it works
 
 ```
-index.html     page markup
-styles.css     styles (light and dark, follows the system setting)
-app.js         UI wiring: reads inputs, renders the preview, handles downloads
-qr.js          core logic: builds the QR matrix and renders SVG (no DOM)
-vendor/        the QR code library, unchanged except for the module build
-test/          unit tests (node:test)
+src/lib/qrcodegen.ts    QR engine (Project Nayuki, MIT), pure TypeScript, no dependencies
+src/lib/payload.ts      builds and validates the 12 payload types (unit tested)
+src/lib/render.ts       matrix → one SVG path, shared by the preview and the PNG export
+src/lib/color.ts        contrast and inversion checks
+src/scripts/app.ts      the UI: form, live preview, exports, saved codes
+src/pages/              index, 404, offline
+src/styles/             global.css is the shared chrome; app.css is this page
+scripts/postbuild.mjs   base-path links, sitemap, service worker, build.json
+public/.htaccess        clean URLs, CSP, caching, 404 for Apache/cPanel
 ```
 
-The QR matrix comes from the Project Nayuki QR Code generator library (MIT). See [NOTICE.md](NOTICE.md).
+The app is served under `/qr-generator`; `BASE` in `src/data/site.mjs` must match `base` in `astro.config.mjs`.
+
+## Privacy
+
+Everything is computed on the device, and no cookie, analytics or third-party script is used. Saved codes live in this browser's `localStorage` (`qr-history`, `qr-ack`); the theme and language use `fen-theme` and `tools-lang`.
 
 ## Contributing
 
-Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first. AI coding agents should read [AGENTS.md](AGENTS.md).
+Contributions are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first; AI coding agents should read [AGENTS.md](AGENTS.md).
 
 ## Security
 
 To report a vulnerability, see [SECURITY.md](SECURITY.md). Please do not open a public issue for security problems.
 
-## Acknowledgements
+## Credits
 
-- [Project Nayuki](https://www.nayuki.io/) for the QR Code generator library.
+QR engine © [Project Nayuki](https://www.nayuki.io/page/qr-code-generator-library) (MIT), see [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED.
 
 ## License
 
